@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Lecture-to-Slides Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #f72585;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            color: var(--dark-text) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary-color) !important;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 5rem 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--accent-color);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #e61e7c;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(247, 37, 133, 0.3);
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 5rem 0;
+            background-color: var(--light-bg);
+        }
+        
+        .feature-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            height: 100%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Generator Section */
+        .generator {
+            padding: 5rem 0;
+        }
+        
+        .generator-card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .generator-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .generator-body {
+            padding: 2rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+        }
+        
+        /* Slides Preview */
+        .slides-preview {
+            background-color: var(--light-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            min-height: 400px;
+            margin-top: 2rem;
+        }
+        
+        .slide {
+            background-color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+        
+        .slide.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .slide-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .slide-navigation {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        
+        .slide-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .slide-dot.active {
+            background-color: var(--primary-color);
+        }
+        
+        /* Admin Dashboard */
+        .admin-dashboard {
+            padding: 5rem 0;
+            background-color: var(--light-bg);
+            display: none;
+        }
+        
+        .admin-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .admin-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: #212529;
+            color: white;
+            padding: 3rem 0;
+        }
+        
+        /* Loading Spinner */
+        .spinner-container {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--primary-color);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-magic"></i> AI SlideGen
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#generator">Generator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="adminLink">Admin</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <h1>AI Lecture-to-Slides Generator</h1>
+            <p>Transform your lecture content into professional, well-structured slides with the power of AI. Save time and create engaging presentations effortlessly.</p>
+            <a href="#generator" class="btn btn-primary-custom">Try It Now</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col">
+                    <h2>Key Features</h2>
+                    <p class="lead">Discover how our AI-powered tool can revolutionize your teaching experience</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-lightning-charge"></i>
+                        </div>
+                        <h3>Fast Conversion</h3>
+                        <p>Transform lengthy lecture content into concise slides in seconds, not hours.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-brush"></i>
+                        </div>
+                        <h3>Professional Design</h3>
+                        <p>Get consistently formatted, visually appealing slides that enhance learning.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                        <h3>Smart Summarization</h3>
+                        <p>Our AI identifies key points and organizes them into logical slide structures.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Generator Section -->
+    <section id="generator" class="generator">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col">
+                    <h2>Create Your Slides</h2>
+                    <p class="lead">Paste your lecture content below and let our AI do the magic</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="generator-card">
+                        <div class="generator-header">
+                            <h3>Input Your Content</h3>
+                        </div>
+                        <div class="generator-body">
+                            <div class="mb-3">
+                                <label for="lectureTitle" class="form-label">Lecture Title</label>
+                                <input type="text" class="form-control" id="lectureTitle" placeholder="Enter your lecture title">
+                            </div>
+                            <div class="mb-3">
+                                <label for="lectureContent" class="form-label">Lecture Content</label>
+                                <textarea class="form-control" id="lectureContent" rows="10" placeholder="Paste your lecture content here..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="slideStyle" class="form-label">Slide Style</label>
+                                <select class="form-select" id="slideStyle">
+                                    <option value="professional">Professional</option>
+                                    <option value="modern">Modern</option>
+                                    <option value="minimal">Minimal</option>
+                                    <option value="creative">Creative</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="slideCount" class="form-label">Number of Slides</label>
+                                <select class="form-select" id="slideCount">
+                                    <option value="5">5 Slides</option>
+                                    <option value="7">7 Slides</option>
+                                    <option value="10">10 Slides</option>
+                                    <option value="auto">Auto-detect</option>
+                                </select>
+                            </div>
+                            <button id="generateBtn" class="btn btn-primary-custom w-100">Generate Slides</button>
+                            
+                            <div class="spinner-container" id="spinnerContainer">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3">AI is processing your content...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="slides-preview">
+                        <h3 class="text-center mb-4">Generated Slides Preview</h3>
+                        <div id="slidesContainer">
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-file-earmark-slides" style="font-size: 4rem;"></i>
+                                <p class="mt-3">Your slides will appear here after generation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard Section -->
+    <section id="admin" class="admin-dashboard">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col">
+                    <h2>Admin Dashboard</h2>
+                    <p class="lead">Monitor system performance and user activity</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalUsers">1,247</div>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="slidesGenerated">5,832</div>
+                        <p>Slides Generated</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="activeUsers">342</div>
+                        <p>Active Users Today</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgTime">2.4s</div>
+                        <p>Avg. Processing Time</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="admin-card">
+                        <h3>Recent Activity</h3>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Action</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activityTable">
+                                    <tr>
+                                        <td>Prof. Johnson</td>
+                                        <td>Generated 10 slides</td>
+                                        <td>2 mins ago</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dr. Smith</td>
+                                        <td>Generated 7 slides</td>
+                                        <td>15 mins ago</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Ms. Williams</td>
+                                        <td>Generated 5 slides</td>
+                                        <td>1 hour ago</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="admin-card">
+                        <h3>System Settings</h3>
+                        <div class="mb-3">
+                            <label for="maxSlides" class="form-label">Maximum Slides per Generation</label>
+                            <input type="number" class="form-control" id="maxSlides" value="15">
+                        </div>
+                        <div class="mb-3">
+                            <label for="processingTime" class="form-label">Processing Timeout (seconds)</label>
+                            <input type="number" class="form-control" id="processingTime" value="30">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="autoSave" checked>
+                            <label class="form-check-label" for="autoSave">Auto-save generated slides</label>
+                        </div>
+                        <button class="btn btn-primary-custom">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>AI SlideGen</h5>
+                    <p>Transforming educational content one slide at a time.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#home" class="text-white-50">Home</a></li>
+                        <li><a href="#features" class="text-white-50">Features</a></li>
+                        <li><a href="#generator" class="text-white-50">Generator</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Contact</h5>
+                    <p class="text-white-50">
+                        <i class="bi bi-envelope"></i> info@aislidegen.com<br>
+                        <i class="bi bi-phone"></i> +1 (555) 123-4567
+                    </p>
+                </div>
+            </div>
+            <hr class="bg-white-50">
+            <div class="text-center text-white-50">
+                <p>&copy; 2023 AI SlideGen. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navigation active state
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+            
+            window.addEventListener('scroll', () => {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    
+                    if (scrollY >= (sectionTop - 200)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').slice(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            
+            // Admin dashboard toggle
+            const adminLink = document.getElementById('adminLink');
+            const adminSection = document.getElementById('admin');
+            const mainSections = document.querySelectorAll('section:not(#admin)');
+            
+            adminLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                adminSection.style.display = 'block';
+                mainSections.forEach(section => section.style.display = 'none');
+                navLinks.forEach(link => link.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Simulate updating admin stats
+                updateAdminStats();
+            });
+            
+            // Back to main view when clicking other nav links
+            navLinks.forEach(link => {
+                if (link.id !== 'adminLink') {
+                    link.addEventListener('click', function() {
+                        adminSection.style.display = 'none';
+                        mainSections.forEach(section => section.style.display = 'block');
+                    });
+                }
+            });
+            
+            // Generate slides functionality
+            const generateBtn = document.getElementById('generateBtn');
+            const spinnerContainer = document.getElementById('spinnerContainer');
+            const slidesContainer = document.getElementById('slidesContainer');
+            
+            generateBtn.addEventListener('click', function() {
+                const title = document.getElementById('lectureTitle').value;
+                const content = document.getElementById('lectureContent').value;
+                const style = document.getElementById('slideStyle').value;
+                const count = document.getElementById('slideCount').value;
+                
+                if (!title || !content) {
+                    alert('Please enter both a title and content for your lecture.');
+                    return;
+                }
+                
+                // Show spinner
+                spinnerContainer.style.display = 'block';
+                generateBtn.disabled = true;
+                
+                // Simulate AI processing
+                setTimeout(() => {
+                    // Hide spinner
+                    spinnerContainer.style.display = 'none';
+                    generateBtn.disabled = false;
+                    
+                    // Generate slides based on content
+                    generateSlides(title, content, style, count);
+                    
+                    // Update admin stats
+                    updateSlideCount();
+                }, 2000);
+            });
+            
+            function generateSlides(title, content, style, count) {
+                // Clear previous slides
+                slidesContainer.innerHTML = '';
+                
+                // Determine number of slides
+                let slideCount = 5; // default
+                if (count !== 'auto') {
+                    slideCount = parseInt(count);
+                } else {
+                    // Simulate auto-detection based on content length
+                    slideCount = Math.min(Math.max(3, Math.floor(content.length / 200)), 12);
+                }
+                
+                // Split content into paragraphs
+                const paragraphs = content.split(/\n\n+/).filter(p => p.trim() !== '');
+                
+                // Create slides
+                const slidesHTML = [];
+                
+                // Title slide
+                slidesHTML.push(`
+                    <div class="slide active">
+                        <h1 class="slide-title">${title}</h1>
+                        <p class="slide-content">Generated with AI SlideGen</p>
+                    </div>
+                `);
+                
+                // Content slides
+                for (let i = 1; i < slideCount; i++) {
+                    const slideIndex = Math.min(i - 1, paragraphs.length - 1);
+                    const paragraph = paragraphs[slideIndex] || 'Additional content slide';
+                    
+                    // Simulate AI summarization
+                    let slideContent = paragraph.length > 200 ? paragraph.substring(0, 200) + '...' : paragraph;
+                    
+                    // Create bullet points for longer content
+                    if (slideContent.length > 100) {
+                        const sentences = slideContent.match(/[^.!?]+[.!?]+/g) || [slideContent];
+                        slideContent = '<ul class="list-unstyled">';
+                        sentences.forEach(sentence => {
+                            if (sentence.trim()) {
+                                slideContent += `<li class="mb-2">• ${sentence.trim()}</li>`;
+                            }
+                        });
+                        slideContent += '</ul>';
+                    }
+                    
+                    slidesHTML.push(`
+                        <div class="slide">
+                            <h2 class="slide-title">Slide ${i + 1}</h2>
+                            <div class="slide-content">${slideContent}</div>
+                        </div>
+                    `);
+                }
+                
+                // Create slide navigation
+                const navigationHTML = '<div class="slide-navigation">' + 
+                    Array.from({length: slideCount}, (_, i) => 
+                        `<span class="slide-dot ${i === 0 ? 'active' : ''}" data-slide="${i}"></span>`
+                    ).join('') + 
+                    '</div>';
+                
+                // Add slides to container
+                slidesContainer.innerHTML = slidesHTML.join('') + navigationHTML;
+                
+                // Add slide navigation functionality
+                const slides = document.querySelectorAll('.slide');
+                const dots = document.querySelectorAll('.slide-dot');
+                
+                dots.forEach(dot => {
+                    dot.addEventListener('click', function() {
+                        const slideIndex = parseInt(this.getAttribute('data-slide'));
+                        
+                        // Update active slide
+                        slides.forEach(slide => slide.classList.remove('active'));
+                        slides[slideIndex].classList.add('active');
+                        
+                        // Update active dot
+                        dots.forEach(d => d.classList.remove('active'));
+                        this.classList.add('active');
+                    });
+                });
+            }
+            
+            function updateAdminStats() {
+                // Simulate updating stats with random values
+                document.getElementById('totalUsers').textContent = 
+                    (1200 + Math.floor(Math.random() * 100)).toLocaleString();
+                document.getElementById('slidesGenerated').textContent = 
+                    (5800 + Math.floor(Math.random() * 100)).toLocaleString();
+                document.getElementById('activeUsers').textContent = 
+                    (300 + Math.floor(Math.random() * 100)).toLocaleString();
+                document.getElementById('avgTime').textContent = 
+                    (2 + Math.random()).toFixed(1) + 's';
+                
+                // Add new activity
+                const activityTable = document.getElementById('activityTable');
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>You</td>
+                    <td>Viewed admin dashboard</td>
+                    <td>Just now</td>
+                `;
+                activityTable.insertBefore(newRow, activityTable.firstChild);
+                
+                // Remove last row if more than 5
+                if (activityTable.rows.length > 5) {
+                    activityTable.deleteRow(5);
+                }
+            }
+            
+            function updateSlideCount() {
+                // Update slide count in admin dashboard
+                const currentCount = parseInt(document.getElementById('slidesGenerated').textContent.replace(',', ''));
+                document.getElementById('slidesGenerated').textContent = (currentCount + 1).toLocaleString();
+                
+                // Add new activity
+                const activityTable = document.getElementById('activityTable');
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>You</td>
+                    <td>Generated ${document.getElementById('slideCount').value === 'auto' ? 'auto-detected' : document.getElementById('slideCount').value} slides</td>
+                    <td>Just now</td>
+                `;
+                activityTable.insertBefore(newRow, activityTable.firstChild);
+                
+                // Remove last row if more than 5
+                if (activityTable.rows.length > 5) {
+                    activityTable.deleteRow(5);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
